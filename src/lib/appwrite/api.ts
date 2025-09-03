@@ -2,6 +2,7 @@ import { INewPost, INewUser, IUpdatePost, IUpdateUser } from "@/types";
 import { account, appwriteConfig, avatars, databases, storage } from "./config";
 import { ID } from "appwrite";
 import { Query, ImageGravity } from "appwrite";
+
 export async function createUserAccount(user: INewUser) {
   try {
     const newAccount = await account.create(
@@ -17,7 +18,7 @@ export async function createUserAccount(user: INewUser) {
       name: newAccount.name,
       email: newAccount.email,
       username: user.username,
-      imageUrl: new URL(avatarUrl),
+      imageUrl: avatarUrl, // Fixed: Remove 'new URL()' wrapper
     });
     console.log(newUser);
     
@@ -32,7 +33,7 @@ export async function saveUserToDB(user: {
   accountId: string;
   email: string;
   name: string;
-  imageUrl: URL;
+  imageUrl: string; // Fixed: Changed from URL to string
   username?: string;
 }) {
   try {
@@ -48,17 +49,6 @@ export async function saveUserToDB(user: {
   }
 }
 
-// export async function signInAccount(user: { email: string; password: string }) {
-//   try {
-//     const session = await account.createEmailPasswordSession(
-//       user.email,
-//       user.password
-//     );
-//     return session;
-//   } catch (error) {
-//     console.log(error);
-//   }
-// }
 export async function signInAccount(user: { email: string; password: string }) {
   try {
     // Check if a session already exists
@@ -76,8 +66,6 @@ export async function signInAccount(user: { email: string; password: string }) {
     throw new Error(error.message || "Failed to sign in. Please try again.");
   }
 }
-
-
 
 export async function getCurrentUser() {
   try {
@@ -104,6 +92,7 @@ export async function signOutAccount() {
     console.log(error);
   }
 }
+
 export async function createPost(post: INewPost) {
   try {
     // Upload image to storage
@@ -150,6 +139,7 @@ export async function createPost(post: INewPost) {
     }
   }
 }
+
 export async function uploadFile(file: File) {
   try {
     const uploadedFile = await storage.createFile(
@@ -162,6 +152,7 @@ export async function uploadFile(file: File) {
     console.log(error);
   }
 }
+
 export function getFilePreview(fileId: string) {
   try {
     const fileUrl = storage.getFilePreview(
@@ -177,6 +168,7 @@ export function getFilePreview(fileId: string) {
     console.log(error);
   }
 }
+
 export async function deleteFile(fileId: string) {
   try {
     await storage.deleteFile(appwriteConfig.storageId, fileId);
@@ -185,6 +177,7 @@ export async function deleteFile(fileId: string) {
     console.log(error);
   }
 }
+
 export async function getRecentPosts() {
   const posts = await databases.listDocuments(
     appwriteConfig.databaseId,
@@ -194,6 +187,7 @@ export async function getRecentPosts() {
   if (!posts) throw Error;
   return posts;
 }
+
 export async function likePost(postId: string, likesArray: string[]) {
   try {
     const updatedPost = await databases.updateDocument(
@@ -210,6 +204,7 @@ export async function likePost(postId: string, likesArray: string[]) {
     console.log(error);
   }
 }
+
 export async function savePost(postId: string, userId: string) {
   try {
     const updatedPost = await databases.createDocument(
@@ -227,6 +222,7 @@ export async function savePost(postId: string, userId: string) {
     console.log(error);
   }
 }
+
 export async function deleteSavedPost(savedRecordId: string) {
   try {
     const statusCode = await databases.deleteDocument(
@@ -322,10 +318,11 @@ export async function deletePost(postId: string, imageId: string) {
   }
 }
 
-export async function getInfinitePosts({ pageParam }: { pageParam: number }) {
+// Fixed: Changed pageParam type from number to string to match Appwrite cursor pagination
+export async function getInfinitePosts({ pageParam }: { pageParam?: string }) {
   const queries: any[] = [Query.orderDesc("$updatedAt"), Query.limit(10)];
   if (pageParam) {
-    queries.push(Query.cursorAfter(pageParam.toString()));
+    queries.push(Query.cursorAfter(pageParam));
   }
   try {
     const posts = await databases.listDocuments(
@@ -340,6 +337,7 @@ export async function getInfinitePosts({ pageParam }: { pageParam: number }) {
     console.log(error);
   }
 }
+
 export async function searchPost(searchTerm: string) {
   try {
     const posts = await databases.listDocuments(
@@ -377,6 +375,7 @@ export async function getUsers(limit?: number) {
     console.log(error);
   }
 }
+
 // ============================== GET USER BY ID
 export async function getUserById(userId: string) {
   try {

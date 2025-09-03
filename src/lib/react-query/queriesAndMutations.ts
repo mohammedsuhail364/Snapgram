@@ -158,17 +158,23 @@ export const useDeletePost = () => {
     },
   });
 };
-export const useGetPosts=()=>{
+export const useGetPosts = () => {
   return useInfiniteQuery({
-    queryKey:[QUERY_KEYS.GET_INFINITE_POSTS],
-    queryFn:getInfinitePosts,
-    getNextPageParam:(lastPage)=>{
-      if(lastPage && lastPage.documents.length===0) return null;
-      const lastId=lastPage.documents[lastPage?.documents.length-1].$id;
+    queryKey: [QUERY_KEYS.GET_INFINITE_POSTS],
+    queryFn: getInfinitePosts,
+    initialPageParam: undefined, // Add this - required for newer versions of react-query
+    getNextPageParam: (lastPage) => {
+      // Add proper null/undefined checks
+      if (!lastPage || !lastPage.documents || lastPage.documents.length === 0) {
+        return null;
+      }
+      
+      // Fix the redundant optional chaining - lastPage is already checked above
+      const lastId = lastPage.documents[lastPage.documents.length - 1].$id;
       return lastId;
     }
-  })
-}
+  });
+};
 
 export const useSearchPosts=(searchTerm:string)=>{
   return useQuery(
