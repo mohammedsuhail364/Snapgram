@@ -25,7 +25,6 @@ export function formatDateString(dateString: string) {
   return `${formattedDate} at ${time}`;
 }
 
-// 
 export const multiFormatDateString = (timestamp: string = ""): string => {
   const timestampNum = Math.round(new Date(timestamp).getTime() / 1000);
   const date: Date = new Date(timestampNum * 1000);
@@ -53,6 +52,10 @@ export const multiFormatDateString = (timestamp: string = ""): string => {
   }
 };
 
-export const checkIsLiked = (likeList: string[], userId: string) => {
-  return likeList.includes(userId);
+// ✅ Safe version: no crash if likeList is undefined/null
+export const checkIsLiked = (
+  likeList: string[] | undefined | null,
+  userId: string
+): boolean => {
+  return Array.isArray(likeList) ? likeList.includes(userId) : false;
 };
